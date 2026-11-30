@@ -17,6 +17,7 @@ export default defineConfig({
   test: {
     coverage: {
       provider: "v8",
+      reporter: ["html", "lcov", "text", "clover"],
       include: ["src/**/*.{js,ts,jsx,tsx,vue}"],
       exclude: [
         "src/**/*.test.*",

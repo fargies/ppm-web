@@ -1,0 +1,89 @@
+name: update
+
+on:
+  schedule:
+    - cron: "0 0 5 * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+concurrency:
+  # cancel branch jobs on new pushs
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update-actions:
+    name: update | github-actions
+    runs-on: ubuntu-latest
+    steps:
+      - name: setup | checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+      - name: update | actions-up
+        uses: docker://node:lts
+        with:
+          args: npx --yes -- actions-up --yes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: create | pull-request
+        uses: ./.github/actions/pull_request
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+          branch: pr-actions-up
+          base: master
+          commit_message: 'chore: rust crates update'
+          title: 'Update GitHub Actions'
+          body: 'Update GitHub Action references.'
+
+  update-crates:
+    name: update | crates
+    runs-on: ubuntu-latest
+    steps:
+      - name: setup | checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+      - name: setup | Rust
+        uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - name: setup | install cargo-edit
+        run: cargo install cargo-edit
+      - name: test | update
+        run: cargo upgrade -i
+      - run: git status
+      - name: create | pull-request
+        uses: ./.github/actions/pull_request
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+          branch: pr-crates-up
+          base: master
+          commit_message: 'chore: rust crates update'
+          title: 'Update Rust Crates'
+          body: 'Update Rust Crates.'
+
+  update-npm:
+    name: update | npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: setup | checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+      - name: setup | Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: test | update
+        run: |
+          cd src/app
+          rm -f package-lock.json
+          npx --yes --ignore-scripts npm-check-updates@23.1.1 -u
+          npm install --ignore-scripts
+      - name: create | pull-request
+        uses: ./.github/actions/pull_request
+        with:
+          token: ${{ secrets.UPDATE_TOKEN }}
+          branch: pr-website-up
+          base: master
+          commit_message: 'chore: node.js packages update'
+          title: 'Update NPM Packages'
+          body: 'Update NPM Packages.'
