@@ -9,17 +9,20 @@ import debug from "debug";
 import { servicesInfo, serviceNameMap, servicesStats, addError } from "./store";
 import { isNil } from "./utils";
 
-export let api_url;
-if (typeof __API_URL__ === "undefined") {
-  let url = new URL(
-    `${typeof __BASE_PATH__ !== "undefined" ? __BASE_PATH__ : ""}/ws`,
-    window.location.origin,
-  );
-  url.protocol.replace("http", "ws");
-  api_url = url.href;
-} else {
-  api_url = __API_URL__;
+function make_url() {
+  if (typeof __API_URL__ === "undefined") {
+    let url = new URL(
+      `${typeof __BASE_PATH__ !== "undefined" ? __BASE_PATH__ : ""}/ws`,
+      window.location.origin,
+    );
+    url.protocol = url.protocol.replace("http", "ws");
+    return url.href;
+  } else {
+    return __API_URL__;
+  }
 }
+
+export const api_url = make_url();
 
 var log = debug("client");
 

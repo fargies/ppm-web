@@ -9,7 +9,7 @@ let server;
 /** @type {import("vitest/node").BrowserCommand} */
 export async function startServer({ }) {
   return new Promise((resolve, reject) => {
-    server = spawn("cargo", ["make", "serve:test"], {
+    server = spawn("cargo", ["make", "serve:test"], { // NOSONAR
       cwd: "../..",
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, RUST_LOG: "trace" },
