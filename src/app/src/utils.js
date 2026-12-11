@@ -4,6 +4,28 @@
 
 import { DateTime, Duration, Interval } from "luxon";
 
+/**
+ *
+ * @param {String} path
+ * @param {Boolean} is_ws
+ * @returns {String}
+ */
+export function make_url(path, is_ws) {
+  let url;
+  if (typeof __API_HOST__ === "undefined") {
+    url = new URL(
+      `${typeof __BASE_PATH__ !== "undefined" ? __BASE_PATH__ : ""}/${path}`,
+      window.location.origin,
+    );
+  } else {
+    url = new URL(`${window.location.protocol}${__API_HOST__}/${path}`);
+  }
+  if (is_ws) {
+    url.protocol = url.protocol.replace("http", "ws");
+  }
+  return url.href;
+}
+
 export function isNil(value) {
   return value === null || typeof value === "undefined";
 }

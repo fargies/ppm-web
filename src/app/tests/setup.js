@@ -5,7 +5,7 @@
 import { beforeAll, afterAll, afterEach } from "vitest";
 import "../src/style.css";
 import { commands } from "vitest/browser";
-import { makeRouter } from "../src/routes";
+import { router } from "../src/routes";
 
 beforeAll(async () => {
   await commands.startServer();
@@ -16,5 +16,3 @@ afterEach(() => router.push("/"));
 afterAll(async () => {
   await commands.stopServer();
 });
-
-export const router = makeRouter();

@@ -4,21 +4,13 @@
 // SPDX-FileContributor: Author: Sylvain Fargier <fargier.sylvain@gmail.com>
 
 import logoUrl from "../../../deps/ppm/data/ppm.svg";
-import {
-    BadgeAlert,
-    BadgeCheck,
-    GlobeCheck,
-    GlobeX,
-    Link,
-    Moon,
-    Sun,
-    Unlink,
-} from "@lucide/vue";
+import { GlobeBan, GlobeCheck, GlobeX, Moon, Sun } from "@lucide/vue";
 import { theme, toggleTheme } from "./store";
 
 import { Button, ErrorsList } from "./components";
 
 import { client } from "./Client";
+import { authenticated } from "./auth";
 import { computed } from "vue";
 
 const connected = computed(() => client?.status?.value === "OPEN");
@@ -33,15 +25,23 @@ const connected = computed(() => client?.status?.value === "OPEN");
         </RouterLink>
         <div class="flex gap-2 align-middle">
             <span
-                :title="`connection status: ${client?.status?.value}`"
-                :class="{ 'fx-blink': !connected }"
+                :title="
+                    authenticated
+                        ? `connection status: ${client?.status?.value}`
+                        : 'authentication required'
+                "
+                :class="{ 'fx-blink': !connected && authenticated }"
                 aria-label="connection status"
             >
                 <GlobeCheck
                     v-if="connected"
                     class="fx-appear text-success/40"
                 />
-                <GlobeX v-else class="fx-blink text-failure/60" />
+                <GlobeX
+                    v-else-if="authenticated"
+                    class="fx-blink text-failure/60"
+                />
+                <GlobeBan v-else class="fx-appear text-failure/60" />
             </span>
             <Button title="theme switch" @click="toggleTheme"
                 ><Moon v-if="theme === 'dark'" /><Sun v-else

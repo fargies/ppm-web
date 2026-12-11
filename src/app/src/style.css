@@ -87,7 +87,7 @@
         @apply text-accent font-semibold;
     }
 
-    button {
+    button, input[type="submit"] {
         @apply flex cursor-pointer items-center justify-center text-sm font-medium whitespace-nowrap;
         @apply gap-1 rounded-md p-1;
         @apply border border-border;

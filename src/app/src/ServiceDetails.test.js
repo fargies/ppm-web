@@ -4,9 +4,10 @@
 
 import { expect, it, describe } from "vitest";
 import { render } from "vitest-browser-vue";
-import App from "../src/App.vue";
-import { client } from "../src/Client";
-import { router } from "../tests/setup";
+import App from "./App.vue";
+import { client } from "./Client";
+import { router } from "./routes";
+import "../tests/setup";
 
 describe("ServiceDetails", () => {
   async function prepareTest(id) {

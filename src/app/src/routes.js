@@ -7,6 +7,7 @@ import ServiceDetails from "./ServiceDetails.vue";
 import SchedulerDetails from "./SchedulerDetails.vue";
 import Resources from "./Resources.vue";
 import DaemonLogs from "./DaemonLogs.vue";
+import Auth from "./Auth.vue";
 import { createRouter, createWebHistory } from "vue-router";
 
 export const routes = [
@@ -20,11 +21,10 @@ export const routes = [
   { name: "scheduler", path: "/scheduler", component: SchedulerDetails },
   { name: "resources", path: "/resources", component: Resources },
   { name: "daemonlogs", path: "/daemonlogs", component: DaemonLogs },
+  { name: "auth", path: "/auth", component: Auth },
 ];
 
-export function makeRouter() {
-  return createRouter({
-    history: createWebHistory(),
-    routes,
-  });
-}
+export const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});

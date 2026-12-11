@@ -20,7 +20,7 @@
  ** Author: Sylvain Fargier <fargier.sylvain@gmail.com>
  */
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use clap::Parser;
 use ppm::{
     api::get_server_addr,
@@ -31,7 +31,12 @@ use ppm::{
     },
 };
 use salvo::{
-    async_trait, logging::Logger, prelude::*, serve_static::static_embed, server::ServerHandle,
+    async_trait,
+    cors::{AllowCredentials, AllowHeaders, AllowMethods, AllowOrigin, Cors},
+    logging::Logger,
+    prelude::*,
+    serve_static::static_embed,
+    server::ServerHandle,
     trailing_slash::remove_slash,
 };
 use std::{
@@ -41,14 +46,16 @@ use std::{
 };
 use tokio::signal;
 
+mod auth;
 mod client;
 mod endpoints;
 mod pool;
 mod utils;
 use crate::{
+    auth::Authenticator,
     client::Client,
     pool::Pool,
-    utils::{IdleWatch, inetd},
+    utils::{IdleWatch, get_auth_key, inetd},
 };
 
 const DEFAULT_WEBAPP_ADDR: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 3000);
@@ -61,10 +68,21 @@ struct Assets;
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 pub struct Args {
+    /// PPM server address to forward requests to
     #[arg(long, global = true, default_value_t = get_server_addr())]
     pub addr: SocketAddr,
+
+    /// Idle shutdown delay
     #[arg(long, value_parser = human::duration::parse, default_value = "0")]
     pub idle_shutdown: Duration,
+
+    /// ensure authenticator is loaded
+    #[arg(long)]
+    pub auth: bool,
+
+    /// display qr-code on stdout
+    #[arg(long)]
+    pub qr_code: bool,
 }
 
 pub struct PPMHoop<H>(pub H);
@@ -86,6 +104,12 @@ where
     }
 }
 
+#[handler]
+fn ok_reply(res: &mut Response) -> Result<(), StatusError> {
+    res.render("ok");
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_init(
@@ -95,24 +119,55 @@ async fn main() -> Result<()> {
         ),
     )?;
     let _span = tracing::info_span!(parent: None, "ppm-web").entered();
-
     let args = Args::parse();
     let idle_watch = IdleWatch::new(args.idle_shutdown);
+    let auth = match get_auth_key().await {
+        Ok(key) => Some(
+            Authenticator::new(key)
+                .await
+                .inspect(|_| tracing::info!("authenticator loaded"))?,
+        ),
+        Err(err) if args.auth => return Err(anyhow!("failed to load authenticator: {err}")),
+        _ => None,
+    };
 
-    let router = Router::new()
-        .hoop(PPMHoop(Logger::new()))
-        .hoop(
-            affix_state::inject(Pool::<Client>::new(3))
-                .insert("addr", args.addr)
-                .insert("idle_watch", idle_watch.clone()),
-        )
-        .hoop(PPMHoop(idle_watch.clone()))
-        .push(Router::with_path("ws").goal(endpoints::connect))
-        .push(
-            Router::with_path("{*path}")
-                .hoop(remove_slash())
-                .get(static_embed::<Assets>().fallback("index.html")),
-        );
+    let router = Service::new(
+        Router::new()
+            .hoop(
+                affix_state::inject(Pool::<Client>::new(3))
+                    .insert("addr", args.addr)
+                    .insert("idle_watch", idle_watch.clone()),
+            )
+            .hoop(PPMHoop(idle_watch.clone()))
+            .then(|router| match auth.as_ref() {
+                Some(auth) => router.push(Router::with_path("token").goal(auth.accept())),
+                None => router.push(Router::with_path("token").get(ok_reply)),
+            })
+            .push(
+                Router::with_path("ws")
+                    .then(|router| match auth.as_ref() {
+                        Some(auth) => router.hoop(auth.auth()),
+                        None => router,
+                    })
+                    .goal(endpoints::connect),
+            )
+            .push(
+                Router::with_path("{*path}")
+                    .hoop(remove_slash())
+                    .get(static_embed::<Assets>().fallback("index.html")),
+            ),
+    )
+    .hoop(PPMHoop(Logger::new()))
+    .hoop(PPMHoop(
+        Cors::new()
+            .allow_origin(AllowOrigin::mirror_request()) /* required to accept auth */
+            .allow_methods(AllowMethods::any())
+            .allow_headers(AllowHeaders::any())
+            .allow_credentials(AllowCredentials::dynamic(|_hdr, req, _depot| {
+                req.remote_addr().ip().is_some_and(|ip| ip.is_loopback())
+            }))
+            .into_handler(),
+    ));
 
     let addr = std::env::var("PPMWEB_LISTEN")
         .ok()
@@ -134,6 +189,12 @@ async fn main() -> Result<()> {
         }
     };
 
+    if args.qr_code
+        && let Some(auth) = auth
+    {
+        auth.qrcode(tokio::io::stdout()).await?;
+    }
+
     let server = Server::new(acceptor).max_connections(MAX_CONNECTIONS);
     idle_watch.set_handle(server.handle()).await;
 
@@ -149,4 +210,14 @@ async fn shutdown_signal(handle: ServerHandle) {
         .expect("failed to install Ctrl+C handler");
     tracing::info!("termination request");
     handle.stop_graceful(None);
+}
+
+#[cfg(test)]
+mod tests {
+    use ppm::utils::tracing_utils::tracing_init;
+
+    #[ctor::ctor(unsafe)]
+    fn prepare() {
+        tracing_init(std::io::stdout, None).expect("failed to init tracing");
+    }
 }

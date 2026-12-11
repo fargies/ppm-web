@@ -13,7 +13,7 @@ if (!process.env.PPMWEB_LISTEN) {
 
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
-  define: { __API_URL__: `"ws://${process.env.PPMWEB_LISTEN}/ws"` },
+  define: { __API_HOST__: `"${process.env.PPMWEB_LISTEN}"` },
   test: {
     coverage: {
       provider: "v8",

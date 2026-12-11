@@ -56,7 +56,7 @@ watch(
  */
 function drop_lines(max_lines) {
     let max = max_lines ?? MAX_LINES_MAX;
-    if (max !== null && log_lines.value.length > max) {
+    if (max !== null && log_lines.value?.length > max) {
         log_lines.value.splice(0, log_lines.value.length - max);
     }
 }
