@@ -5,7 +5,8 @@
 import { expect, it, describe, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 import App from "../src/App.vue";
-import { router } from "../tests/setup";
+import { router } from "./routes";
+import "../tests/setup";
 
 describe("DaemonLogs", () => {
   async function prepareTest() {

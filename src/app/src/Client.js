@@ -7,22 +7,10 @@ import { DateTime, Duration } from "luxon";
 import debug from "debug";
 
 import { servicesInfo, serviceNameMap, servicesStats, addError } from "./store";
-import { isNil } from "./utils";
+import { isNil, make_url } from "./utils";
+import { check_auth } from "./auth";
 
-function make_url() {
-  if (typeof __API_URL__ === "undefined") {
-    let url = new URL(
-      `${typeof __BASE_PATH__ !== "undefined" ? __BASE_PATH__ : ""}/ws`,
-      window.location.origin,
-    );
-    url.protocol = url.protocol.replace("http", "ws");
-    return url.href;
-  } else {
-    return __API_URL__;
-  }
-}
-
-export const api_url = make_url();
+export const api_url = make_url("ws", true);
 
 var log = debug("client");
 
@@ -34,11 +22,21 @@ export class Client {
 
   constructor(api_url) {
     log("client created");
-    const { status, send, close, ws } = useWebSocket(api_url, {
+    this.auth_check = check_auth().finally(() => (this.auth_check = null));
+    const { status, send, close, open, ws } = useWebSocket(api_url, {
       autoReconnect: { delay: 1000 },
       autoClose: false,
-      onError(err) {
-        addError(err?.message ?? "server connection closed");
+      onError: async (_ws, err) => {
+        log("websocket error");
+        if (this.status?.value === "CONNECTING") {
+          if (this.auth_check === null) {
+            this.auth_check = check_auth().finally(
+              () => (this.auth_check = null),
+            );
+          }
+        } else {
+          addError(err?.message ?? "server connection closed");
+        }
       },
       onMessage: async (ws, event) => {
         try {
@@ -82,7 +80,7 @@ export class Client {
         }
       },
     });
-    this.ws = { ws, close, send };
+    this.ws = { ws, close, send, open };
     this.status = status;
     this.onMessage = null;
   }

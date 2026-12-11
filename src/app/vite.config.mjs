@@ -9,7 +9,7 @@ export default defineConfig(({ command, mode }) => {
     return { plugins: [ vue(), tailwindcss() ] };
   } else {
     return {
-      define: { __API_URL__: "\"ws://localhost:3000/ws\"" },
+      define: { __API_HOST__: "\"localhost:3000\"" },
       plugins: [ vue(), tailwindcss(), vueDevTools() ],
       build: { sourcemap: true },
     };

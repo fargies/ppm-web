@@ -4,8 +4,9 @@
 
 import { expect, it, describe, vi } from "vitest";
 import { render } from "vitest-browser-vue";
-import App from "../src/App.vue";
-import { router } from "../tests/setup";
+import App from "./App.vue";
+import { router } from "./routes";
+import "../tests/setup";
 
 describe("Scheduler", () => {
   async function prepareTest() {

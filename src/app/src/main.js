@@ -5,6 +5,9 @@
 import { createApp } from "vue";
 import "./style.css";
 import App from "./App.vue";
-import { makeRouter } from "./routes";
+import { router } from "./routes";
+import { check_auth } from "./auth";
 
-createApp(App).use(makeRouter()).mount("#app");
+createApp(App).use(router).mount("#app");
+
+check_auth()

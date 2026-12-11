@@ -2,12 +2,11 @@
 // SPDX-FileCopyrightText: 2026 Sylvain Fargier
 // SPDX-FileContributor: Author: Sylvain Fargier <fargier.sylvain@gmail.com>
 
-import { beforeAll, afterAll, expect, it, describe, afterEach } from "vitest";
+import { expect, it, describe } from "vitest";
 import { render } from "vitest-browser-vue";
 import App from "../src/App.vue";
-import { client } from "../src/Client";
-
-import { router } from "./setup";
+import { router } from "../src/routes";
+import "./setup";
 
 describe("PPM navigation tests", () => {
   it("renders service list", async () => {

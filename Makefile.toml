@@ -31,6 +31,7 @@ env = { "PPM_CONFIG" = "../../tests/test-config.yml", "RUST_LOG" = "ppm::monitor
 description = "Serve dev frontend and stub ppm-daemon server with inetd backend"
 run_task = { name = [
     "serve:dev:vite",
+    "serve:dev:ppm-web",
     "serve:dev:ppm-daemon",
 ], parallel = true, fork = true }
 
