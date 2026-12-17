@@ -25,7 +25,7 @@ description = "Serve a stub ppm-daemon server"
 cwd = "deps/ppm"
 command = "cargo"
 args = ["run", "--release", "--bin", "ppm-daemon"]
-env = { "PPM_CONFIG" = "../../tests/test-config.yml", "RUST_LOG" = "ppm::monitor::logger=warn,info", "PPM_NO_SESSION" = "1" }
+env = { "PPM_CONFIG" = "../../tests/test-config.yml", "RUST_LOG" = "ppm::monitor::logger=trace,info", "PPM_NO_SESSION" = "1" }
 
 [tasks."serve:dev"]
 description = "Serve dev frontend and stub ppm-daemon server with inetd backend"

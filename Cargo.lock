@@ -2016,6 +2016,7 @@ dependencies = [
  "clap",
  "colored",
  "ctor",
+ "dashmap",
  "dirs",
  "jsonwebtoken",
  "partner-pm",

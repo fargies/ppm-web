@@ -1,4 +1,3 @@
-
 # PPM Web UI
 
 [![CI](https://github.com/fargies/ppm-web/actions/workflows/main.yml/badge.svg)](https://github.com/fargies/ppm-web/actions/workflows/main.yml)

@@ -27,12 +27,6 @@ pub mod inetd;
 mod idlewatch;
 pub use idlewatch::IdleWatch;
 
-mod config;
-pub use config::get_auth_key;
-
-mod totp_parser;
-pub use totp_parser::TotpParser;
-
 #[cfg(test)]
 pub mod test_utils;
 #[cfg(test)]

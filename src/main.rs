@@ -20,7 +20,7 @@
  ** Author: Sylvain Fargier <fargier.sylvain@gmail.com>
  */
 
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use clap::Parser;
 use ppm::{
     api::get_server_addr,
@@ -46,16 +46,21 @@ use std::{
 };
 use tokio::signal;
 
-mod auth;
 mod client;
 mod endpoints;
 mod pool;
 mod utils;
+
+#[cfg(feature = "auth")]
+mod auth;
+
+#[cfg(feature = "auth")]
+use crate::auth::{Authenticator, config::get_auth_key};
+
 use crate::{
-    auth::Authenticator,
     client::Client,
     pool::Pool,
-    utils::{IdleWatch, get_auth_key, inetd},
+    utils::{IdleWatch, inetd},
 };
 
 const DEFAULT_WEBAPP_ADDR: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 3000);
@@ -121,15 +126,20 @@ async fn main() -> Result<()> {
     let _span = tracing::info_span!(parent: None, "ppm-web").entered();
     let args = Args::parse();
     let idle_watch = IdleWatch::new(args.idle_shutdown);
+    #[cfg(feature = "auth")]
     let auth = match get_auth_key().await {
         Ok(key) => Some(
             Authenticator::new(key)
                 .await
                 .inspect(|_| tracing::info!("authenticator loaded"))?,
         ),
-        Err(err) if args.auth => return Err(anyhow!("failed to load authenticator: {err}")),
+        Err(err) if args.auth => {
+            return Err(anyhow::anyhow!("failed to load authenticator: {err}"));
+        }
         _ => None,
     };
+    #[cfg(not(feature = "auth"))]
+    let auth: Option<()> = None;
 
     let router = Service::new(
         Router::new()
@@ -140,14 +150,16 @@ async fn main() -> Result<()> {
             )
             .hoop(PPMHoop(idle_watch.clone()))
             .then(|router| match auth.as_ref() {
+                #[cfg(feature = "auth")]
                 Some(auth) => router.push(Router::with_path("token").goal(auth.accept())),
-                None => router.push(Router::with_path("token").get(ok_reply)),
+                _ => router.push(Router::with_path("token").get(ok_reply)),
             })
             .push(
                 Router::with_path("ws")
                     .then(|router| match auth.as_ref() {
+                        #[cfg(feature = "auth")]
                         Some(auth) => router.hoop(auth.auth()),
-                        None => router,
+                        _ => router,
                     })
                     .goal(endpoints::connect),
             )
@@ -189,6 +201,7 @@ async fn main() -> Result<()> {
         }
     };
 
+    #[cfg(feature = "auth")]
     if args.qr_code
         && let Some(auth) = auth
     {
