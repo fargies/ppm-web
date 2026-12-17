@@ -7,10 +7,11 @@ edition = "2024"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 colored = "3.1.1"
+dashmap = { version = "6.2.1", features = ["serde"], optional = true }
 dirs = "7.0.0"
 jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
 partner-pm = { version = "1.6.0", path = "deps/ppm" }
-qrcode = { version = "0.15.0", default-features = false }
+qrcode = { version = "0.15.0", default-features = false, optional = true }
 rust-embed = "8.14.0"
 salvo = { version = "1.2.1", features = [
     "websocket",
@@ -34,9 +35,13 @@ totp-rs = { version = "6.0.0", default-features = false, features = [
     "gen_secret",
     "otpauth",
     "std",
-] }
+], optional = true }
 tracing = "0.1.44"
 tracing-subscriber = "0.3.23"
+
+[features]
+auth = ["salvo/jwt-auth", "salvo/cors", "dep:totp-rs", "dep:dashmap", "dep:qrcode"]
+default = ["auth"]
 
 [build-dependencies]
 anyhow = "1.0.105"
