@@ -52,9 +52,8 @@ jobs:
         run: cargo install cargo-edit
       - name: test | update
         run: |
-          rm -f Cargo.lock
-          cargo upgrade -i
-          [ -e Cargo.lock ] || { echo "failed to generate lock file"; exit 1; }
+          cargo update
+          cargo upgrade -i --recursive true
       - run: git status
       - name: create | pull-request
         uses: ./.github/actions/pull_request
