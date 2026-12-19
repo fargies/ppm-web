@@ -20,6 +20,9 @@
  ** Author: Sylvain Fargier <fargier.sylvain@gmail.com>
  */
 
+/* some constructors are not used in this app */
+#![allow(unused)]
+
 use anyhow::{Context, Result, anyhow};
 use colored::Colorize;
 use jsonwebtoken::EncodingKey;
@@ -32,9 +35,7 @@ use std::{
 use tokio::io::{AsyncWrite, AsyncWriteExt};
 use totp_rs::Totp;
 
-use super::totp_parser::TotpParser;
-
-use super::{AuthRoute, JwtClaims, TokenRoute};
+use super::{AuthRoute, JwtClaims, RateLimiter, TokenRoute, TotpParser};
 
 pub struct Authenticator {
     pub totp: Totp,
@@ -44,6 +45,8 @@ pub struct Authenticator {
     pub last: AtomicU64,
     /// Token validity
     pub duration: Duration,
+    /// Token rate limiter
+    pub limit: RateLimiter,
 }
 
 impl Authenticator {
@@ -73,15 +76,32 @@ impl Authenticator {
             totp,
             last: AtomicU64::new(0),
             duration: Duration::from_hours(24 * 30),
+            limit: RateLimiter::new(Duration::from_secs(10)),
         }))
     }
 
     /**
      * set JWT token duration
      */
-    pub fn with_duration(mut self, duration: Duration) -> Self {
-        self.duration = duration;
-        self
+    pub fn with_duration(mut self: Arc<Self>, duration: Duration) -> Arc<Self> {
+        if let Some(auth) = Arc::get_mut(&mut self) {
+            auth.duration = duration;
+            self
+        } else {
+            panic!("constructor method called after use");
+        }
+    }
+
+    /**
+     * set rate-limit duration
+     */
+    pub fn with_rate_limit(mut self: Arc<Self>, duration: Duration) -> Arc<Self> {
+        if let Some(auth) = Arc::get_mut(&mut self) {
+            auth.limit = RateLimiter::new(duration);
+            self
+        } else {
+            panic!("constructor method called after use");
+        }
     }
 
     /**
@@ -201,7 +221,9 @@ mod tests {
 
     #[tokio::test]
     async fn burn_totp_token() -> Result<()> {
-        let authenticator = Authenticator::new("1234123412341234").await?;
+        let authenticator = Authenticator::new("1234123412341234")
+            .await?
+            .with_rate_limit(Duration::from_millis(100));
         let service = Service::new(
             Router::new()
                 .push(Router::with_path("/token").post(authenticator.accept()))
