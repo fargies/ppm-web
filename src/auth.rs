@@ -20,8 +20,6 @@
  ** Author: Sylvain Fargier <fargier.sylvain@gmail.com>
  */
 
-mod blacklist;
-
 mod claims;
 pub use claims::JwtClaims;
 
@@ -34,3 +32,7 @@ pub use endpoints::{AuthRoute, TokenRoute};
 pub mod config;
 
 mod totp_parser;
+use totp_parser::TotpParser;
+
+mod rate_limit;
+use rate_limit::RateLimiter;

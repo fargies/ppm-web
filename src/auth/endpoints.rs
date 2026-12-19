@@ -93,6 +93,9 @@ impl Handler for TokenRoute {
         ctrl: &mut FlowCtrl,
     ) {
         if req.method() == Method::POST {
+            /* rate-limit this request */
+            self.limit.acquire().await;
+
             /* POST request -> retrieve TOTP code and generate JWT token */
             if let Some(slot) = req
                 .form::<String>("token")
