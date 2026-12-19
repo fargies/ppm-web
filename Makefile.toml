@@ -44,7 +44,7 @@ args = ["build"]
 [tasks."serve:test:ppm-web"]
 description = "Run the backend for tests"
 extend = "serve:dev:ppm-web"
-env = { "RUST_LOG" = "trace" }
+env = { "RUST_LOG" = "trace,ppm_web=trace" }
 
 [tasks."serve:test:ppm-daemon"]
 description = "Run a stub ppm-daemon server for tests"
