@@ -27,8 +27,6 @@ salvo = { version = "1.3.0", features = [
     "serve-static",
     "logging",
     "affix-state",
-    "jwt-auth",
-    "cors",
 ] }
 serde = { version = "1.0.230", features = ["rc", "derive"] }
 serde_json = "1.0.157"
@@ -72,3 +70,20 @@ pre-release-hook = [
     "--tag",
     "{{version}}",
 ]
+
+[profile.docker]
+inherits = "release"
+
+[profile.docker.package.aws-lc-sys]
+opt-level = "s"
+
+[package.metadata.cross.build]
+pre-build = [
+  "apt-get update && apt-get install -y curl ca-certificates",
+  "curl -fsSL https://deb.nodesource.com/setup_20.x | bash -",
+  "apt-get install -y nodejs",
+  "chmod 755 /home/ubuntu"
+]
+
+[package.metadata.cross.build.env]
+passthrough = ["AWS_LC_SYS_NO_ASM=1"]
