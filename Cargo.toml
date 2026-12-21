@@ -64,3 +64,11 @@ ctor = "1.0.15"
 
 [package.metadata.release]
 publish = false
+pre-release-hook = [
+    "git",
+    "cliff",
+    "-o",
+    "ChangeLog.md",
+    "--tag",
+    "{{version}}",
+]
