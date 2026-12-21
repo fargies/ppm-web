@@ -9,7 +9,7 @@ homepage = "https://github.gremory.org/ppm"
 repository = "https://github.com/fargies/ppm-web"
 keywords = ["UI", "web"]
 categories = ["command-line-utilities", "development-tools", "virtualization"]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 
 [dependencies]
