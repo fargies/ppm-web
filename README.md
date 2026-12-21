@@ -70,7 +70,7 @@ cd src/app ; npm install && npx vitest --coverage
 # Install cargo-make if not already installed
 cargo install cargo-make
 
-# Will run:
+# Build and run "dev" server, spawns:
 # - ppm-webapp to serve websocket to daemon
 # - ppm-daemon with sample configuration
 # - vite to serve the front-end with sourcemap and hot-reload
