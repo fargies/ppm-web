@@ -47,25 +47,27 @@ jobs:
           fi
 
           echo "✅ Version match confirmed: $tag_version"
-      - name: build | build
-        uses: actions-rs/cargo@ae10961054e4aa8b4aa7dffede299aaf087aa33b # v1.0.1
-        with:
-          command: build
-          args: --manifest-path Cargo.toml --target ${{ matrix.target }} --profile docker'
-          use-cross: ${{ matrix.os == 'ubuntu-latest' }}
 
+      - name: setup | cross
+        run: |
+          cargo install cross --git https://github.com/cross-rs/cross
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y pkg-config libssl-dev
+      - name: build | cross | ppm-web
+        run: cross build --manifest-path Cargo.toml --target ${{ matrix.target }} --profile docker
+      - name: build | cross | ppm
+        working-directory: deps/ppm
+        run: cross build --manifest-path Cargo.toml --target ${{ matrix.target }} --profile docker
       - name: setup | artifacts
         run: |
-          cd target/${{ matrix.target }}/release
-          # TODO: investigate better cross platform stripping
-          strip ppm ppm-daemon ppm-launcher || true
-          tar czvf ../../../${{ matrix.name }} ppm ppm-daemon ppm-launcher
-          cd -
+          tar czvf ${{ matrix.name }} \
+            -C "target/${{ matrix.target }}/docker" ppm-web -C ../../.. \
+            -C "deps/ppm/target/${{ matrix.target }}/docker" ppm ppm-daemon ppm-launcher
 
       - name: test | bin
         if: matrix.arch == 'x86_64'
         run: |
-          cd target/${{ matrix.target }}/release
+          cd target/${{ matrix.target }}/docker
           ./ppm-web --version
           cd -
 

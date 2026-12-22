@@ -79,17 +79,19 @@ pre-release-hook = [
 
 [profile.docker]
 inherits = "release"
+opt-level = 2
+strip = true
 
 [profile.docker.package.aws-lc-sys]
+# Disables ASM optims
 opt-level = "s"
 
 [package.metadata.cross.build]
 pre-build = [
     "apt-get update && apt-get install -y curl ca-certificates",
-    "curl -fsSL https://deb.nodesource.com/setup_20.x | bash -",
-    "apt-get install -y nodejs",
-    "chmod 755 /home/ubuntu",
+    "curl -fsSL https://deb.nodesource.com/setup_26.x | bash -",
+    "apt-get install --no-install-recommends -y nodejs",
 ]
 
 [package.metadata.cross.build.env]
-passthrough = ["AWS_LC_SYS_NO_ASM=1"]
+passthrough = ["AWS_LC_SYS_NO_ASM=1", "HOME=/tmp/home", "XDG_CONFIG_HOME=/tmp/home/.config", "npm_config_cache=/tmp/npm-cache"]
