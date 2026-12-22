@@ -19,13 +19,13 @@
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "playwright": "^1.66.1",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vitest": "^5.1.2",
     "vitest-browser-vue": "^3.1.0"
   },
   "dependencies": {
-    "@lucide/vue": "^1.94.0",
+    "@lucide/vue": "^1.95.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vueuse/core": "^15.1.0",
     "ansi-sequence-parser": "^1.1.3",
