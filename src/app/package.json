@@ -25,7 +25,7 @@
     "vitest-browser-vue": "^3.1.0"
   },
   "dependencies": {
-    "@lucide/vue": "^1.95.0",
+    "@lucide/vue": "^1.96.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vueuse/core": "^15.1.0",
     "ansi-sequence-parser": "^1.1.3",
