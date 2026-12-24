@@ -1,8 +1,19 @@
+## [1.0.2] - 2026-12-24
+
+### 🐛 Bug Fixes
+
+- Cargo.toml dependencies
+
+### ⚙️ Miscellaneous Tasks
+
+- Docker builds using cross
+- Update cliff.toml
+- Update cross build sequence
+- Github-actions update
+- Node.js packages update
+- Rust crates update
+
 ## [1.0.1] - 2026-12-21
-
-### 💼 Other
-
-- Update release procedure
 
 ### ⚙️ Miscellaneous Tasks
 
@@ -36,12 +47,6 @@
 - Security issues
 - Cargo upgrade CI
 - Minor CI fix (commit-message)
-
-### 💼 Other
-
-- Unix-socket and idlewatch support
-- Unix-socket and idlewatch support
-- Interrupt signal termination
 
 ### 🚜 Refactor
 
